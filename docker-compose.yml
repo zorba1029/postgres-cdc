@@ -21,8 +21,5 @@ services:
       timeout: 2s
       retries: 20
     volumes:
-      - pgdata:/var/lib/postgresql/data
-
-volumes:
-  pgdata:
+      - ./pgdata:/var/lib/postgresql/data
 
