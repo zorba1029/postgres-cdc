@@ -1,4 +1,4 @@
-.PHONY: check demo crash-replay down
+.PHONY: check demo crash-replay down reset
 
 check:
 	cargo fmt --all -- --check
@@ -11,5 +11,10 @@ demo:
 crash-replay:
 	./scripts/crash-replay.sh
 
+# Stop PostgreSQL; data in ./pgdata is kept for the next start.
 down:
-	docker compose down -v
+	docker compose down
+
+# Stop PostgreSQL and delete its data (tables, slot, checkpoint) for a clean start.
+reset: down
+	rm -rf pgdata

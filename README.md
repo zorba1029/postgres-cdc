@@ -117,7 +117,8 @@ PASS: replay occurred without duplicate sink effects
 | `make check` | Run the same format, lint, and unit checks used by CI |
 | `make demo` | Start PostgreSQL and run the basic end-to-end demo |
 | `make crash-replay` | Prove replay does not duplicate sink effects |
-| `make down` | Stop PostgreSQL and remove the lab volume |
+| `make down` | Stop PostgreSQL; data in `./pgdata` is kept |
+| `make reset` | Stop PostgreSQL and delete `./pgdata` for a clean start |
 | `cargo run -- setup` | Create source/sink tables, publication, and slot |
 | `cargo run -- produce --count N` | Insert N orders and transactional WAL messages |
 | `cargo run -- consume` | Poll and process continuously |
