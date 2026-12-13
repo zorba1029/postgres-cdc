@@ -7,7 +7,7 @@ use clap::{Parser, Subcommand};
 use config::Config;
 use serde_json::json;
 use sqlx::{postgres::PgPoolOptions, Row};
-use tracing::info;
+use tracing::{debug, info};
 use uuid::Uuid;
 
 #[derive(Debug, Parser)]
@@ -39,18 +39,84 @@ enum Command {
     Inspect,
 }
 
+impl Command {
+    fn name(&self) -> &'static str {
+        match self {
+            Command::Setup => "setup",
+            Command::Produce { .. } => "produce",
+            Command::Consume { .. } => "consume",
+            Command::Inspect => "inspect",
+        }
+    }
+}
+
+/// Span fields are formatted once per formatter type and cached. A distinct type for the
+/// file layer keeps the terminal's ANSI-colored span fields out of the log file.
+struct PlainFields;
+
+impl<'w> tracing_subscriber::fmt::FormatFields<'w> for PlainFields {
+    fn format_fields<R: tracing_subscriber::field::RecordFields>(
+        &self,
+        writer: tracing_subscriber::fmt::format::Writer<'w>,
+        fields: R,
+    ) -> std::fmt::Result {
+        tracing_subscriber::fmt::format::DefaultFields::new().format_fields(writer, fields)
+    }
+}
+
+/// Logs go to the terminal, and also to `LOG_FILE` (appended, no colors) when it is set.
+/// The file writer is synchronous on purpose: the crash simulation calls
+/// `std::process::exit`, which would drop lines still buffered by a background writer.
+fn init_logging() -> Result<()> {
+    use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
+
+    let filter = EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| "pg_logical_replication_lab=info".into());
+    let file_layer = match std::env::var("LOG_FILE") {
+        Ok(path) if !path.is_empty() => {
+            if let Some(parent) = std::path::Path::new(&path).parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            let file = std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&path)?;
+            Some(
+                fmt::layer()
+                    .with_ansi(false)
+                    .fmt_fields(PlainFields)
+                    .with_target(false)
+                    .with_writer(std::sync::Mutex::new(file)),
+            )
+        }
+        _ => None,
+    };
+
+    tracing_subscriber::registry()
+        .with(filter)
+        .with(fmt::layer().compact().with_target(false))
+        .with(file_layer)
+        .init();
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
-    tracing_subscriber::fmt()
-        .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "pg_logical_replication_lab=info".into()),
-        )
-        .compact()
-        .init();
+    init_logging()?;
 
     let cli = Cli::parse();
+    // Every line from this process carries the command and pid, so runs appended to
+    // one log file (e.g. the crash run and the replay run) stay distinguishable.
+    let _run =
+        tracing::info_span!("run", cmd = cli.command.name(), pid = std::process::id()).entered();
     let config = Config::from_env()?;
+    debug!(
+        slot = %config.slot_name,
+        publication = %config.publication_name,
+        consumer = %config.consumer_name,
+        peek_batch_size = config.peek_batch_size,
+        "config loaded"
+    );
     let pool = PgPoolOptions::new()
         .max_connections(5)
         .connect(&config.database_url)
@@ -175,7 +241,7 @@ async fn produce(pool: &sqlx::PgPool, count: u32) -> Result<()> {
         .await?;
 
         // Because the message is transactional, a rollback removes both the row and event.
-        let _: String = sqlx::query_scalar::<_, String>(
+        let message_lsn: String = sqlx::query_scalar::<_, String>(
             "SELECT pg_logical_emit_message(true, 'order-events', $1::text)::text",
         )
         .bind(payload.to_string())
@@ -183,7 +249,7 @@ async fn produce(pool: &sqlx::PgPool, count: u32) -> Result<()> {
         .await?;
         tx.commit().await?;
 
-        info!(%order_id, "produced order and transactional WAL message");
+        info!(%order_id, %message_lsn, "produced order and transactional WAL message");
     }
     Ok(())
 }

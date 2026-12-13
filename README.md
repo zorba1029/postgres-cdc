@@ -74,6 +74,25 @@ Run continuously:
 RUST_LOG=info cargo run -- consume
 ```
 
+## Logging
+
+Logs always go to the terminal. Set `LOG_FILE` to also append them, without
+colors, to a file. `RUST_LOG` controls the level:
+
+| Level | Shows |
+|---|---|
+| `info` (default) | peek batches, sink commits (`inserted`/`duplicates`), slot advancement, replay warnings |
+| `debug` | every decoded `BEGIN` / `MESSAGE` / `COMMIT`, ignored row-change messages, slot advance target |
+| `trace` | every raw pgoutput row (tag, LSN, size) |
+
+```bash
+LOG_FILE=logs/lab.log RUST_LOG=pg_logical_replication_lab=debug make crash-replay
+grep -E 'REPLAY|crash|slot advanced' logs/lab.log
+```
+
+Each line carries `cmd` and `pid`, so runs appended to the same file (such as
+the crashed consumer and its replay) stay distinguishable.
+
 ## Crash/replay proof
 
 ```bash
