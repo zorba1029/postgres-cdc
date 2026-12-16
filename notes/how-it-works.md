@@ -1,4 +1,4 @@
-# pg-logical-replication-lab은 주문 하나를 WAL에서 싱크까지 어떻게 옮기는가
+# postgres-cdc는 주문 하나를 WAL에서 싱크까지 어떻게 옮기는가
 
 PostgreSQL의 WAL(write-ahead log)을 논리 복제 슬롯으로 읽고, 바이너리 `pgoutput` 형식을 디코딩해서, 이벤트를 싱크 테이블에 기록하는 Rust CLI입니다. 이 프로그램이 보여 주려는 것은 한 가지 보장입니다. **전달은 최소 한 번(at-least-once), 효과는 사실상 한 번(effectively-once).**
 
