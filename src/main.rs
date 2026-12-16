@@ -70,8 +70,7 @@ impl<'w> tracing_subscriber::fmt::FormatFields<'w> for PlainFields {
 fn init_logging() -> Result<()> {
     use tracing_subscriber::{fmt, layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
-    let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| "pg_logical_replication_lab=info".into());
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| "postgres_cdc=info".into());
     let file_layer = match std::env::var("LOG_FILE") {
         Ok(path) if !path.is_empty() => {
             if let Some(parent) = std::path::Path::new(&path).parent() {

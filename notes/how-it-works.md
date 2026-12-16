@@ -277,7 +277,7 @@ README는 `PEEK_BATCH_SIZE`보다 큰 트랜잭션은 "커밋되지 않은 채 �
 
 ## 11. 실제 실행: 두 번 전달되고 한 번 저장된 트랜잭션
 
-`LOG_FILE=logs/crash-replay-run.log RUST_LOG=pg_logical_replication_lab=debug make crash-replay`의 출력에서 중요한 줄만 추렸습니다. 컨슈머 프로세스 두 개가 같은 xid 776을 보고, 첫 번째만 INSERT합니다.
+`LOG_FILE=logs/crash-replay-run.log RUST_LOG=postgres_cdc=debug make crash-replay`의 출력에서 중요한 줄만 추렸습니다. 컨슈머 프로세스 두 개가 같은 xid 776을 보고, 첫 번째만 INSERT합니다.
 
 ```text
 05:36:25.646  INFO [produce 41684] produced order ... message_lsn=0/19FC438
@@ -311,14 +311,14 @@ PASS: replay occurred without duplicate sink effects
 docker compose up -d --wait
 cargo run -- setup
 cargo run -- produce --count 3
-RUST_LOG=pg_logical_replication_lab=debug cargo run -- consume --once
+RUST_LOG=postgres_cdc=debug cargo run -- consume --once
 cargo run -- inspect
 ```
 
 크래시와 재전송 증명:
 
 ```bash
-LOG_FILE=logs/lab.log RUST_LOG=pg_logical_replication_lab=debug make crash-replay
+LOG_FILE=logs/lab.log RUST_LOG=postgres_cdc=debug make crash-replay
 grep -E 'REPLAY|crash|slot advanced' logs/lab.log
 ```
 

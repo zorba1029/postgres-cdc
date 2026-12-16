@@ -21,7 +21,7 @@ cargo run -- setup | produce --count N | consume [--once] [--crash-after-sink] |
 
 - Unit tests live only in `src/pgoutput.rs` and need no database. Everything else is verified end to end with `make demo` / `make crash-replay`, which need Docker (Postgres 17 on `localhost:5432`, `wal_level=logical`).
 - Configuration comes from process environment variables with defaults in `src/config.rs`. `.env.example` documents them, but the binary does **not** load a `.env` file; export variables or prefix the command.
-- Logging: `RUST_LOG=pg_logical_replication_lab=debug` (or `trace` for raw pgoutput rows); `LOG_FILE=logs/lab.log` additionally appends uncolored logs to a file.
+- Logging: `RUST_LOG=postgres_cdc=debug` (or `trace` for raw pgoutput rows); `LOG_FILE=logs/lab.log` additionally appends uncolored logs to a file.
 
 ## Architecture
 

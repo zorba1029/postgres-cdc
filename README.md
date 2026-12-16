@@ -88,7 +88,7 @@ colors, to a file. `RUST_LOG` controls the level:
 | `trace` | every raw pgoutput row (tag, LSN, size) |
 
 ```bash
-LOG_FILE=logs/lab.log RUST_LOG=pg_logical_replication_lab=debug make crash-replay
+LOG_FILE=logs/lab.log RUST_LOG=postgres_cdc=debug make crash-replay
 grep -E 'REPLAY|crash|slot advanced' logs/lab.log
 ```
 
