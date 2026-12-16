@@ -1,4 +1,4 @@
-# pg-logical-replication-lab
+# postgres-cdc
 
 > This project was built with OpenAI Codex and Anthropic Claude.
 
