@@ -1,5 +1,7 @@
 # pg-logical-replication-lab
 
+> This project was built with OpenAI Codex and Anthropic Claude.
+
 A compact Rust lab that demonstrates PostgreSQL logical decoding with the
 built-in `pgoutput` plugin, explicit LSN checkpoints, crash replay, and an
 idempotent sink.
