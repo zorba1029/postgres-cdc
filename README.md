@@ -48,8 +48,8 @@ Requirements:
 - Docker with Compose v2
 
 ```bash
-git clone https://github.com/zorba1029/pg-logical-replication-lab.git
-cd pg-logical-replication-lab
+git clone https://github.com/zorba1029/postgres-cdc.git
+cd postgres-cdc
 make check
 make demo
 ```
